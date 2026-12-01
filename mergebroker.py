@@ -7,7 +7,7 @@
 # NOTE: both arguments must be CSV files from their respective brokerages. As of this writing, to download these:
 #  On vanguard.com, go to Holdings > Download Center > specify CSV, and use any date range (dated transactions will be ignored)
 #  On fidelity.com, go into Accounts > Positions tab > open the 3-dot menu > select Download
-# Requires AssetClassLookupTable.csv to identify asset classes for each symbol (e.g. VTSAX = US Stock)
+# Requires AssetClassLookupTable.csv file in same directory to identify asset classes for each symbol (e.g. VTSAX = US Stock)
 # 20261117: changed Fidelity column names from 'Account Name' to 'Account name', 'Account Number' to 'Account number' etc to 
 #  adapt to Fidelity's csv file changes in column name capitalization *eyeroll*
 
@@ -23,6 +23,16 @@ import sys # to parse inputs of Vanguard csv (1st argument) and Fidelity csv fil
 #   vanguardcsv.to_csv(tmpfile,columns=['Brokerage','Account name','Account number','Symbol', 'Current value'])
 # Repeat steps for Fidelity csv file
 # Do some math to count calculate subtotals and percentages
+
+if len(sys.argv) < 2: # first argument, index 0, is always name of script
+  print("\nUsage: mergebroker.py vanguardfile fidelityfile")
+  print(" e.g: mergebroker.py OfxDownload.csv Portfolio_Positions_Jan-16-2026.csv")
+  print("NOTE: both arguments must be CSV files from their respective brokerages. As of this writing, to download these:")
+  print(" On vanguard.com, go to Holdings > Download Center > specify CSV, and use any date range (dated transactions will be ignored)")
+  print(" On fidelity.com, go into Accounts > Positions tab > open the 3-dot menu > select Download")
+  print("Requires pandas library installed, and the AssetClassLookupTable.csv file present in the same directory as the script\n to identify asset classes for each symbol (e.g. VTSAX = US Stock).\n")
+  sys.exit()
+
 
 # Start with vanguard csv file
 vangfilename = sys.argv[1] # Vanguard file MUST be the 1st argument
@@ -91,7 +101,7 @@ for i in range(rows):
     matchingAssetSubclass = assetLookupFrame.loc[combinedSymbol, 'Asset Subclass']
     combinedframe.iloc[i,7] = matchingAssetSubclass
   except:
-    print("\nCan't find Asset Class and/or Subclass for ", combinedSymbol, ". Enter Asset Class and Subclass, or hit enter to classify as unknown.")
+    print("\nCan't find Asset Class and/or Subclass for ", combinedSymbol, ". Enter Asset Class and Subclass, or hit enter to classify as unknown. Note responses are case-sensitive.")
     # Prompt user to type in missing Asset Class, Subclass
     matchingAssetClass = input("\nEnter matching class (Stocks, Bonds, Cash) [unknown] ")
     if not matchingAssetClass: #if user just hit return, set to "unknown"
